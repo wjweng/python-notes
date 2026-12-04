@@ -179,7 +179,8 @@
       "title": "while 迴圈",
       "snippet": "while principal < 20000:\n    principal = principal * 1.01\n    year += 1",
       "web_static": [],
-      "web_output_differs": []
+      "web_output_differs": [],
+      "vocus": "https://vocus.cc/article/61bac276fd897800016a0da2"
     }
   ]
 }
