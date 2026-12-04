@@ -181,6 +181,17 @@
       "web_static": [],
       "web_output_differs": [],
       "vocus": "https://vocus.cc/article/61bac276fd897800016a0da2"
+    },
+    {
+      "num": "12",
+      "unit": 3,
+      "dir": "12-functions",
+      "title": "函數",
+      "snippet": "def hello(name):\n    print(f\"Hello {name}!\")\n\nhello(\"weijie\")",
+      "web_static": [],
+      "web_output_differs": [
+        "print(hello)"
+      ]
     }
   ]
 }

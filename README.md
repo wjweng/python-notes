@@ -27,6 +27,12 @@
 | 10 | 進階 for 迴圈 | [📖](./chapters/10-advanced-for-loop/) | [▶](https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/10-advanced-for-loop.ipynb) | [⚡](https://wjweng.github.io/python-notes/web/10-advanced-for-loop.html) |
 | 11 | while 迴圈 | [📖](./chapters/11-while-loop/) | [▶](https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/11-while-loop.ipynb) | [⚡](https://wjweng.github.io/python-notes/web/11-while-loop.html) |
 
+**單元三・函數與資料結構**　函數、字典、元組、集合、變數範圍
+
+| # | 章節 | GitHub | Colab | 網頁 |
+| :- | :--- | :-: | :-: | :-: |
+| 12 | 函數 | [📖](./chapters/12-functions/) | [▶](https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/12-functions.ipynb) | [⚡](https://wjweng.github.io/python-notes/web/12-functions.html) |
+
 <!-- chapters:end -->
 
 ## 這個 repo 怎麼運作

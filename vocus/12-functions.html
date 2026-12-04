@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>方格子版 12｜函數</title>
+<style>
+  :root { --bg: #ffffff; --text: #1f2328; --dim: #59636e; --line: #d1d9e0; --note: #fff8c5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px 80px;
+          font-family: system-ui, sans-serif; line-height: 1.8; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .tool { position: sticky; top: 0; z-index: 5; background: var(--note); border: 1px solid #d4a72c;
+           border-radius: 8px; padding: 12px 16px; margin-bottom: 28px; font-size: 14px; }
+  .tool b { font-size: 15px; }
+  .tool button { font: inherit; font-weight: 700; padding: 6px 16px; margin-right: 10px;
+                  border-radius: 6px; border: 1px solid #1f2328; background: #1f2328; color: #fff;
+                  cursor: pointer; }
+  .tool .msg { color: #1a7f37; font-weight: 700; }
+  .tool ol { margin: 8px 0 0; padding-left: 22px; }
+  .tool code { font-size: 13px; }
+  pre { background: #f6f8fa; border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px;
+         overflow-x: auto; }
+  code { font-family: ui-monospace, monospace; }
+  table { border-collapse: collapse; }
+  th, td { border: 1px solid var(--line); padding: 6px 12px; }
+  img { max-width: 100%; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tool">
+    <b>第 12 章　函數</b>（方格子專用版，產生於 commit 當下的原稿）<br>
+    <button type="button" id="copy">複製內文</button><span class="msg" id="msg"></span>
+    <ol>
+      <li>按「複製內文」，到方格子新增一篇文章，發布後把網址補進 chapters.json 的 <code>vocus</code>，全選內文、貼上。標題另外填；圖和圖說會一起貼過去，不用另外上傳</li>
+      <li>貼完跑 <code>python3 tools/check_vocus.py 12 &lt;文章網址&gt;</code></li>
+    </ol>
+  </div>
+  <article id="article">
+<p>隨著程式的功能愈來愈複雜，程式碼也愈來愈多，若程式從頭寫到尾沒有任何的段落，可讀性會愈來愈差，甚至會發現同樣的一段程式碼重覆很多遍，因為類似的功能區塊在程式中可能會一再出現。這樣的程式碼不利於多人的協作開發，即使是寫作者本身在一段時間後回來看，可能也難以一眼就掌握程式的主要架構。</p>
+<p>函數則是用來解決如這類「段落」與「重覆」的問題，函數本身也是由一系列的程式碼所組成，主要目的有兩個：</p>
+<ol><li>讓程式開發者可依照程式區塊的功能，包裝成較小單位的程式碼。</li><li>讓重覆使用的程式區塊可以被獨立出來，以較為精簡的方式被呼叫取用。</li></ol>
+<h2>函數</h2>
+<p>在此之前，我們已經使用過許多 Python 內建的函數，例如 <code>print()</code>、<code>input()</code>、<code>range()</code> 等等，以及串列的 <code>append()</code> 方法，這一章我們主要在學習開發者自定義的函數，其最基本的語法如下：</p>
+<pre class="static"><code>def 函數名稱():
+    函數內容</code></pre>
+<p>函數名稱如<a href="https://vocus.cc/article/61adbd7efd897800011372d7">第 02 章</a>〈變數的命名規則〉一般，在規則內可自由定義；函數內容則是當這個函數被呼叫時所要執行的內容。回到最一開始學習 Python 的時候，當我們想要 Python 印出一行「Hello World!」的文字時，可以直接用 <code>print()</code> 函數把想打的內容放進去，也可以將這個功能包裝成一個函數，再呼叫這個函數即可將 <code>print()</code> 的內容印出，例如：</p>
+<pre class="static"><code class="lang-python">def hello():
+    print(&quot;Hello World!&quot;)
+
+
+hello()</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>Hello World!</code></pre>
+<p>雖然看起來程式的行數變多了，但若 <code>hello()</code> 需要在多個地方被呼叫，且 <code>hello()</code> 內要處理的內容變多了，例如要印出多行文字，我們就只需要修改一次 <code>hello()</code> 函數的內容，即可讓所有呼叫到這個函數的地方改變執行結果。</p>
+<h3>呼叫時要加上括號</h3>
+<p>呼叫函數時，函數名稱後面的括號不能省略。只寫 <code>hello</code> 不會執行函數，拿到的是函數本身，印出來會像下面這樣：</p>
+<pre class="static"><code class="lang-python">def hello():
+    print(&quot;Hello World!&quot;)
+
+
+print(hello)</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>&lt;function hello at 0x7a6233bda2a0&gt;</code></pre>
+<p>最後的 <code>0x7a6233bda2a0</code> 是這個函數在記憶體裡的位址，每次執行都可能不同。重點是「Hello World!」並沒有被印出來，函數的內容沒有執行。</p>
+<h2>傳遞一個參數（parameter）的函數</h2>
+<p>如同 <code>print()</code> 函數，函數可以根據呼叫函數時所傳遞的參數做出不同的反應，也就是這個參數不是預先可以知道，而是根據程式執行到該處時當下的狀態所決定，我們可以將這個參數傳入函數中，其語法如下：</p>
+<pre class="static"><code>def 函數名稱(參數):
+    函數內容</code></pre>
+<p>定義函數時寫在括號裡的名稱叫做參數（parameter），呼叫函數時實際傳進去的值則叫做引數（argument），之後在錯誤訊息裡看到的 argument 指的就是後者。</p>
+<p>承上例子，我們可以讓使用者輸入名字，再根據這個名字輸出訊息：</p>
+<pre class="static"><code class="lang-python">def hello_to_someone(name):
+    print(f&quot;Hello {name}!&quot;)
+
+
+hello_to_someone(input(&quot;What&#x27;s your name? &quot;))</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Hello weijie!</code></pre>
+<h2>傳遞多個參數的函數</h2>
+<p>延伸上一節，函數也可以傳入多個參數，視需要而定，語法如下：</p>
+<pre class="static"><code>def 函數名稱(參數1, 參數2, 參數3, ...):
+    函數內容</code></pre>
+<p>例如，我們不只要輸入人名，還要輸入這個人的身高、體重，這時就可以傳遞多個參數：</p>
+<pre class="static"><code class="lang-python">def personal_info(name, height, weight):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+
+
+info_name = input(&quot;What&#x27;s your name? &quot;)
+info_height = input(&quot;Height? &quot;)
+info_weight = input(&quot;Weight? &quot;)
+personal_info(info_name, info_height, info_weight)</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Height? 180
+Weight? 75
+Hello weijie!
+Your height is 180!
+Your weight is 75!</code></pre>
+<p>傳入多個參數的用法必須注意參數的順序問題，程式並沒有辦法幫我們找出參數順序錯誤的問題，例如上例，如果呼叫函數的地方寫成：</p>
+<pre class="static"><code>personal_info(info_name, info_weight, info_height)</code></pre>
+<p>那結果就會出現不符合期待的錯誤：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Height? 180
+Weight? 75
+Hello weijie!
+Your height is 75!
+Your weight is 180!</code></pre>
+<p>除了依賴開發者仔細的檢查以避免這類型的錯誤以外，我們也可以在呼叫函數時，直接將值指定給參數，如此一來參數傳入的順序就不重要了：</p>
+<pre class="static"><code>personal_info(name=info_name, weight=info_weight, height=info_height)</code></pre>
+<p>這種在呼叫時寫明參數名稱的引數，叫做關鍵字引數（keyword argument）。關鍵字引數也可以和依照位置傳入的引數混用，但依照位置傳入的引數要寫在前面，例如以下的寫法會出錯：</p>
+<pre class="static"><code>personal_info(name=info_name, info_height, info_weight)</code></pre>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>SyntaxError: positional argument follows keyword argument</code></pre>
+<h3>引數的個數要對</h3>
+<p>呼叫函數時傳入的引數比參數少，Python 不會自己補上，而是直接報錯。例如以下少傳了體重：</p>
+<pre class="static"><code class="lang-python">def personal_info(name, height, weight):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+
+
+personal_info(&quot;weijie&quot;, 180)</code></pre>
+<p>錯誤訊息的最後一行如下，告訴我們缺少了一個叫做 <code>weight</code> 的引數：</p>
+<pre class="static"><code>TypeError: personal_info() missing 1 required positional argument: &#x27;weight&#x27;</code></pre>
+<h2>參數預設值</h2>
+<p>我們可以給參數加上預設值，承上例子，假如我們再加上一項出生地的資料，也知道程式的使用者大多數都是出生在台灣，我們可在 birthplace 參數加上預設值為「Taiwan」，調用這個函數時，便可以不用每次都傳入此參數。以下第一次呼叫時使用預設參數，第二次呼叫時不使用預設參數：</p>
+<pre class="static"><code class="lang-python">def personal_info(name, height, weight, birthplace=&quot;Taiwan&quot;):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+    print(f&quot;Your birthplace is {birthplace}&quot;)
+
+
+# 使用預設參數
+personal_info(name=&quot;小明&quot;, height=176, weight=60)
+
+# 不使用預設參數
+personal_info(name=&quot;小華&quot;, height=160, weight=55, birthplace=&quot;Japan&quot;)</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>Hello 小明!
+Your height is 176!
+Your weight is 60!
+Your birthplace is Taiwan
+Hello 小華!
+Your height is 160!
+Your weight is 55!
+Your birthplace is Japan</code></pre>
+<p>需要注意的是提供預設值的參數要集中在函數傳入參數的右方，因此以下的寫法在執行時是會出錯的：</p>
+<pre class="static"><code class="lang-python">def personal_info(name, height, birthplace=&quot;Taiwan&quot;, weight):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+    print(f&quot;Your birthplace is {birthplace}&quot;)</code></pre>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>SyntaxError: parameter without a default follows parameter with a default</code></pre>
+<h2>函數回傳值</h2>
+<p>到目前為止，我們所定義的函數都沒有定義回傳值，若用一個變數去接收函數的回傳值，會得到回傳值為 <code>None</code>。例如：</p>
+<pre class="static"><code class="lang-python">def hello():
+    print(&quot;Hello World!&quot;)
+
+
+result = hello()
+print(result)</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>Hello World!
+None</code></pre>
+<p><code>hello()</code> 裡的 <code>print()</code> 只是把文字印在螢幕上，並沒有把任何值交回給呼叫它的地方，因此 <code>result</code> 拿到的是 <code>None</code>。</p>
+<p>在函數結束前使用 return 語法，可將函數執行的結果，以數值、字串、串列......等等的形式回傳給主程式使用，以下範例把傳入函數的個人資料包裝成串列回傳。</p>
+<pre class="static"><code class="lang-python">def personal_info(name, height, weight, birthplace=&quot;Taiwan&quot;):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+    print(f&quot;Your birthplace is {birthplace}&quot;)
+    return [name, height, weight, birthplace]
+
+
+personal_info_list = personal_info(name=&quot;小明&quot;, height=176, weight=60)
+print(personal_info_list)</code></pre>
+<p>執行結果：</p>
+<pre class="static"><code>Hello 小明!
+Your height is 176!
+Your weight is 60!
+Your birthplace is Taiwan
+[&#x27;小明&#x27;, 176, 60, &#x27;Taiwan&#x27;]</code></pre>
+<p>注意函數執行到 return 時就會立即結束，寫在 return 後面的程式碼不會被執行。</p>
+<hr>
+<p>這一章我們學會了自定義函數，用參數讓函數根據傳入的值做出不同的反應，用預設值省略常用的引數，再用 return 把結果交回主程式。呼叫函數出錯時，可以先檢查引數的個數與順序是不是跟參數對得上，拿到 <code>None</code> 時則可以確認函數裡有沒有寫 return。</p>
+<h2>本章程式碼</h2>
+<ul><li><a href="https://github.com/wjweng/python-notes/tree/main/chapters/12-functions/code/">GitHub</a> — 本章所有可執行範例</li><li><a href="https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/12-functions.ipynb">在 Colab 開啟</a> — 用 Google 帳號登入就能執行，可以複製一份留在自己的雲端硬碟</li><li><a href="https://wjweng.github.io/python-notes/web/12-functions.html">在瀏覽器直接執行</a> — 不用登入，開啟就能改程式碼看結果</li></ul>
+  </article>
+</div>
+<script>
+const article = document.getElementById("article");
+const msg = document.getElementById("msg");
+document.getElementById("copy").addEventListener("click", () => {
+  // 用「選取整篇再複製」，跟滑鼠選取按 Ctrl+C 完全一樣。不要改回 navigator.clipboard.write：
+  // 2026-11-23 第 10 章實測，那樣寫進剪貼簿的 HTML 貼到方格子後，清單裡的三個連結都不見了，
+  // 內文段落裡的連結卻還在；同一頁用滑鼠選取複製，連結全都在。
+  const range = document.createRange();
+  range.selectNodeContents(article);
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  msg.textContent = document.execCommand("copy") ? "已複製 ✓" : "已選取，請按 Ctrl+C";
+});
+</script>
+</body>
+</html>

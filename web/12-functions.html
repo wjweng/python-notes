@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>函數 — Python 學習筆記</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --accent: #c586c0; --bg: #0d1117; --panel: #161b22; --line: #30363d;
+           --text: #e6edf3; --dim: #8b949e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 32px 20px 80px;
+          font-family: 'Noto Sans TC', system-ui, sans-serif; line-height: 1.85; }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  /* 側邊目錄。內文置中、目錄固定在左側留白處，所以要等版面夠寬才顯示，
+     否則會壓到內文。780 + 2×260 = 1300，取 1320 當門檻。 */
+  /* 窄版面（例如瀏覽器只開半個螢幕）：目錄收成左下角的浮動按鈕，
+     按鈕上直接顯示讀到哪一節，點開才滑出抽屜，不佔閱讀寬度。 */
+  #tocbtn { position: fixed; left: 16px; bottom: 16px; z-index: 30; max-width: min(58vw, 340px);
+             display: flex; align-items: center; gap: 8px; cursor: pointer;
+             background: var(--panel); color: var(--text); border: 1px solid var(--line);
+             border-radius: 999px; padding: 9px 16px 9px 13px; font: inherit; font-size: 13.5px;
+             box-shadow: 0 6px 20px rgba(1, 4, 9, .5); }
+  #tocbtn:hover { border-color: var(--accent); }
+  #tocbtn .ic { color: var(--accent); font-size: 15px; line-height: 1; }
+  #tocbtn .now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                  color: var(--dim); }
+  #tocveil { position: fixed; inset: 0; z-index: 35; display: none;
+              background: rgba(1, 4, 9, .6); }
+  #toc { position: fixed; z-index: 40; top: 0; left: 0; height: 100vh;
+          width: min(300px, 86vw); padding: 24px 12px 24px 20px;
+          background: var(--panel); border-right: 1px solid var(--line);
+          transform: translateX(-102%); transition: transform .22s ease;
+          display: flex; flex-direction: column; }
+  body.toc-open #toc { transform: none; }
+  body.toc-open #tocveil { display: block; }
+  #toc .home { display: inline-block; flex: 0 0 auto; font-size: 13px; color: var(--dim);
+                text-decoration: none; border: 1px solid var(--line); border-radius: 6px;
+                padding: 5px 11px; margin-bottom: 18px; align-self: flex-start; }
+  #toc .home:hover { color: var(--accent); border-color: var(--accent); }
+  #toc .label { flex: 0 0 auto; font-size: 12px; letter-spacing: .16em; color: var(--dim);
+                 margin-bottom: 10px; }
+  #toc nav { overflow-y: auto; min-height: 0; }
+  #toc a.item { display: block; font-size: 13.5px; line-height: 1.5; color: var(--dim);
+                 text-decoration: none; padding: 5px 10px; border-left: 2px solid transparent;
+                 transition: color .15s, border-color .15s; }
+  #toc a.item:hover { color: var(--text); }
+  #toc a.lv3 { padding-left: 24px; font-size: 12.5px; }
+  #toc a.item.on { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+  @media (min-width: 1320px) {
+    #tocbtn, #tocveil { display: none; }
+    #toc { left: 18px; width: 244px; padding: 30px 0 40px; z-index: 10;
+            background: none; border-right: 0; transform: none; }
+  }
+  .unit { color: var(--accent); font-size: 14px; font-weight: 500; letter-spacing: .16em; }
+  h1 { font-size: 34px; font-weight: 900; margin: 8px 0 26px; line-height: 1.3; }
+  h2 { font-size: 23px; font-weight: 700; margin: 46px 0 14px; padding-top: 14px;
+        border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; font-weight: 700; margin: 30px 0 10px; color: var(--accent); }
+  h2, h3 { scroll-margin-top: 22px; }  /* 從目錄跳過來時不要貼齊視窗上緣 */
+  p { margin: 14px 0; }
+  a { color: var(--accent); }
+  code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .88em;
+          background: #1f2430; padding: 2px 6px; border-radius: 4px; }
+  pre.static { background: #010409; border: 1px solid var(--line); border-radius: 8px;
+                padding: 14px 16px; overflow-x: auto; margin: 16px 0; }
+  pre.static code { background: none; padding: 0; font-size: 13.5px; line-height: 1.7; }
+  .tablewrap { overflow-x: auto; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 9px 13px; text-align: left; }
+  th { background: var(--panel); font-weight: 700; }
+  blockquote { border-left: 3px solid var(--accent); margin: 18px 0; padding: 6px 16px;
+                color: var(--dim); background: #12171f; }
+  ul, ol { padding-left: 26px; }
+  li { margin: 6px 0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 38px 0; }
+  img { max-width: 100%; height: auto; display: block; margin: 20px auto 6px;
+         border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; }
+  .cap { display: block; text-align: center; font-size: 13px; color: var(--dim);
+          margin-bottom: 22px; }
+  /* 點圖放大：截圖是 4K 全螢幕，縮到內文寬度會看不清楚 */
+  #lightbox { position: fixed; inset: 0; z-index: 50; display: none;
+               background: rgba(1, 4, 9, .93); cursor: zoom-out;
+               padding: 24px 24px 44px; place-items: center; overflow: auto; }
+  #lightbox.on { display: grid; }
+  /* 放大到視窗大小就好，超出視窗反而要捲動才看得完。
+     高度用 vh 而不是 %：grid 的列高不定時，百分比的 max-height 會失效。 */
+  #lightbox img { max-width: 100%; max-height: calc(100vh - 68px); width: auto; height: auto;
+                   margin: 0; border: 0; border-radius: 4px; cursor: zoom-out; }
+  #lightbox .hint { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center;
+                     color: var(--dim); font-size: 13px; pointer-events: none; }
+  .demo { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+  .head { background: var(--panel); padding: 8px 13px; font-size: 13px; color: var(--dim);
+           display: flex; justify-content: space-between; align-items: center; }
+  .name { font-size: 12.5px; }
+  textarea { width: 100%; border: 0; background: #010409; color: var(--text); display: block;
+              font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px;
+              line-height: 1.7; padding: 14px 16px; resize: vertical; outline: none; }
+  button { background: var(--accent); color: #0d1117; border: 0; border-radius: 5px;
+            padding: 4px 15px; font-weight: 700; cursor: pointer; font-size: 13px;
+            font-family: inherit; }
+  button:disabled { opacity: .4; cursor: default; }
+  pre[id^="out"] { margin: 0; padding: 12px 16px; background: var(--panel);
+                    border-top: 1px solid var(--line); font-family: 'JetBrains Mono', monospace;
+                    font-size: 13.5px; white-space: pre-wrap; min-height: 42px; color: #9ad1c4; }
+  pre.err { color: #ff7b72 !important; }
+  #boot { position: sticky; top: 0; z-index: 9; background: var(--panel); color: var(--dim);
+           font-size: 13px; padding: 9px 14px; border: 1px solid var(--line);
+           border-radius: 7px; margin-bottom: 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="unit">單元三・函數與資料結構</div>
+  <h1>函數</h1>
+  <div id="boot">Python 執行環境載入中⋯⋯（第一次約需 10 秒，之後由瀏覽器快取）</div>
+<p>隨著程式的功能愈來愈複雜，程式碼也愈來愈多，若程式從頭寫到尾沒有任何的段落，可讀性會愈來愈差，甚至會發現同樣的一段程式碼重覆很多遍，因為類似的功能區塊在程式中可能會一再出現。這樣的程式碼不利於多人的協作開發，即使是寫作者本身在一段時間後回來看，可能也難以一眼就掌握程式的主要架構。</p>
+<p>函數則是用來解決如這類「段落」與「重覆」的問題，函數本身也是由一系列的程式碼所組成，主要目的有兩個：</p>
+<ol><li>讓程式開發者可依照程式區塊的功能，包裝成較小單位的程式碼。</li><li>讓重覆使用的程式區塊可以被獨立出來，以較為精簡的方式被呼叫取用。</li></ol>
+<h2 id="s1">函數</h2>
+<p>在此之前，我們已經使用過許多 Python 內建的函數，例如 <code>print()</code>、<code>input()</code>、<code>range()</code> 等等，以及串列的 <code>append()</code> 方法，這一章我們主要在學習開發者自定義的函數，其最基本的語法如下：</p>
+<pre class="static"><code>def 函數名稱():
+    函數內容</code></pre>
+<p>函數名稱如<a href="https://wjweng.github.io/python-notes/web/02-variables-and-types.html">第 02 章</a>〈變數的命名規則〉一般，在規則內可自由定義；函數內容則是當這個函數被呼叫時所要執行的內容。回到最一開始學習 Python 的時候，當我們想要 Python 印出一行「Hello World!」的文字時，可以直接用 <code>print()</code> 函數把想打的內容放進去，也可以將這個功能包裝成一個函數，再呼叫這個函數即可將 <code>print()</code> 的內容印出，例如：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn0" onclick="run(0)" disabled>執行</button></div><textarea id="code0" spellcheck="false" rows="5">def hello():
+    print(&quot;Hello World!&quot;)
+
+
+hello()</textarea><pre id="out0"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>Hello World!</code></pre>
+<p>雖然看起來程式的行數變多了，但若 <code>hello()</code> 需要在多個地方被呼叫，且 <code>hello()</code> 內要處理的內容變多了，例如要印出多行文字，我們就只需要修改一次 <code>hello()</code> 函數的內容，即可讓所有呼叫到這個函數的地方改變執行結果。</p>
+<h3 id="s2">呼叫時要加上括號</h3>
+<p>呼叫函數時，函數名稱後面的括號不能省略。只寫 <code>hello</code> 不會執行函數，拿到的是函數本身，印出來會像下面這樣：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn1" onclick="run(1)" disabled>執行</button></div><textarea id="code1" spellcheck="false" rows="5">def hello():
+    print(&quot;Hello World!&quot;)
+
+
+print(hello)</textarea><pre id="out1"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>&lt;function hello at 0x7a6233bda2a0&gt;</code></pre>
+<p>最後的 <code>0x7a6233bda2a0</code> 是這個函數在記憶體裡的位址，每次執行都可能不同。重點是「Hello World!」並沒有被印出來，函數的內容沒有執行。</p>
+<h2 id="s3">傳遞一個參數（parameter）的函數</h2>
+<p>如同 <code>print()</code> 函數，函數可以根據呼叫函數時所傳遞的參數做出不同的反應，也就是這個參數不是預先可以知道，而是根據程式執行到該處時當下的狀態所決定，我們可以將這個參數傳入函數中，其語法如下：</p>
+<pre class="static"><code>def 函數名稱(參數):
+    函數內容</code></pre>
+<p>定義函數時寫在括號裡的名稱叫做參數（parameter），呼叫函數時實際傳進去的值則叫做引數（argument），之後在錯誤訊息裡看到的 argument 指的就是後者。</p>
+<p>承上例子，我們可以讓使用者輸入名字，再根據這個名字輸出訊息：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn2" onclick="run(2)" disabled>執行</button></div><textarea id="code2" spellcheck="false" rows="5">def hello_to_someone(name):
+    print(f&quot;Hello {name}!&quot;)
+
+
+hello_to_someone(input(&quot;What&#x27;s your name? &quot;))</textarea><pre id="out2"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Hello weijie!</code></pre>
+<h2 id="s4">傳遞多個參數的函數</h2>
+<p>延伸上一節，函數也可以傳入多個參數，視需要而定，語法如下：</p>
+<pre class="static"><code>def 函數名稱(參數1, 參數2, 參數3, ...):
+    函數內容</code></pre>
+<p>例如，我們不只要輸入人名，還要輸入這個人的身高、體重，這時就可以傳遞多個參數：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn3" onclick="run(3)" disabled>執行</button></div><textarea id="code3" spellcheck="false" rows="10">def personal_info(name, height, weight):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+
+
+info_name = input(&quot;What&#x27;s your name? &quot;)
+info_height = input(&quot;Height? &quot;)
+info_weight = input(&quot;Weight? &quot;)
+personal_info(info_name, info_height, info_weight)</textarea><pre id="out3"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Height? 180
+Weight? 75
+Hello weijie!
+Your height is 180!
+Your weight is 75!</code></pre>
+<p>傳入多個參數的用法必須注意參數的順序問題，程式並沒有辦法幫我們找出參數順序錯誤的問題，例如上例，如果呼叫函數的地方寫成：</p>
+<pre class="static"><code>personal_info(info_name, info_weight, info_height)</code></pre>
+<p>那結果就會出現不符合期待的錯誤：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Height? 180
+Weight? 75
+Hello weijie!
+Your height is 75!
+Your weight is 180!</code></pre>
+<p>除了依賴開發者仔細的檢查以避免這類型的錯誤以外，我們也可以在呼叫函數時，直接將值指定給參數，如此一來參數傳入的順序就不重要了：</p>
+<pre class="static"><code>personal_info(name=info_name, weight=info_weight, height=info_height)</code></pre>
+<p>這種在呼叫時寫明參數名稱的引數，叫做關鍵字引數（keyword argument）。關鍵字引數也可以和依照位置傳入的引數混用，但依照位置傳入的引數要寫在前面，例如以下的寫法會出錯：</p>
+<pre class="static"><code>personal_info(name=info_name, info_height, info_weight)</code></pre>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>SyntaxError: positional argument follows keyword argument</code></pre>
+<h3 id="s5">引數的個數要對</h3>
+<p>呼叫函數時傳入的引數比參數少，Python 不會自己補上，而是直接報錯。例如以下少傳了體重：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn4" onclick="run(4)" disabled>執行</button></div><textarea id="code4" spellcheck="false" rows="7">def personal_info(name, height, weight):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+
+
+personal_info(&quot;weijie&quot;, 180)</textarea><pre id="out4"></pre></div>
+<p>錯誤訊息的最後一行如下，告訴我們缺少了一個叫做 <code>weight</code> 的引數：</p>
+<pre class="static"><code>TypeError: personal_info() missing 1 required positional argument: &#x27;weight&#x27;</code></pre>
+<h2 id="s6">參數預設值</h2>
+<p>我們可以給參數加上預設值，承上例子，假如我們再加上一項出生地的資料，也知道程式的使用者大多數都是出生在台灣，我們可在 birthplace 參數加上預設值為「Taiwan」，調用這個函數時，便可以不用每次都傳入此參數。以下第一次呼叫時使用預設參數，第二次呼叫時不使用預設參數：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn5" onclick="run(5)" disabled>執行</button></div><textarea id="code5" spellcheck="false" rows="12">def personal_info(name, height, weight, birthplace=&quot;Taiwan&quot;):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+    print(f&quot;Your birthplace is {birthplace}&quot;)
+
+
+# 使用預設參數
+personal_info(name=&quot;小明&quot;, height=176, weight=60)
+
+# 不使用預設參數
+personal_info(name=&quot;小華&quot;, height=160, weight=55, birthplace=&quot;Japan&quot;)</textarea><pre id="out5"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>Hello 小明!
+Your height is 176!
+Your weight is 60!
+Your birthplace is Taiwan
+Hello 小華!
+Your height is 160!
+Your weight is 55!
+Your birthplace is Japan</code></pre>
+<p>需要注意的是提供預設值的參數要集中在函數傳入參數的右方，因此以下的寫法在執行時是會出錯的：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn6" onclick="run(6)" disabled>執行</button></div><textarea id="code6" spellcheck="false" rows="5">def personal_info(name, height, birthplace=&quot;Taiwan&quot;, weight):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+    print(f&quot;Your birthplace is {birthplace}&quot;)</textarea><pre id="out6"></pre></div>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>SyntaxError: parameter without a default follows parameter with a default</code></pre>
+<h2 id="s7">函數回傳值</h2>
+<p>到目前為止，我們所定義的函數都沒有定義回傳值，若用一個變數去接收函數的回傳值，會得到回傳值為 <code>None</code>。例如：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn7" onclick="run(7)" disabled>執行</button></div><textarea id="code7" spellcheck="false" rows="6">def hello():
+    print(&quot;Hello World!&quot;)
+
+
+result = hello()
+print(result)</textarea><pre id="out7"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>Hello World!
+None</code></pre>
+<p><code>hello()</code> 裡的 <code>print()</code> 只是把文字印在螢幕上，並沒有把任何值交回給呼叫它的地方，因此 <code>result</code> 拿到的是 <code>None</code>。</p>
+<p>在函數結束前使用 return 語法，可將函數執行的結果，以數值、字串、串列......等等的形式回傳給主程式使用，以下範例把傳入函數的個人資料包裝成串列回傳。</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn8" onclick="run(8)" disabled>執行</button></div><textarea id="code8" spellcheck="false" rows="10">def personal_info(name, height, weight, birthplace=&quot;Taiwan&quot;):
+    print(f&quot;Hello {name}!&quot;)
+    print(f&quot;Your height is {height}!&quot;)
+    print(f&quot;Your weight is {weight}!&quot;)
+    print(f&quot;Your birthplace is {birthplace}&quot;)
+    return [name, height, weight, birthplace]
+
+
+personal_info_list = personal_info(name=&quot;小明&quot;, height=176, weight=60)
+print(personal_info_list)</textarea><pre id="out8"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>Hello 小明!
+Your height is 176!
+Your weight is 60!
+Your birthplace is Taiwan
+[&#x27;小明&#x27;, 176, 60, &#x27;Taiwan&#x27;]</code></pre>
+<p>注意函數執行到 return 時就會立即結束，寫在 return 後面的程式碼不會被執行。</p>
+<hr>
+<p>這一章我們學會了自定義函數，用參數讓函數根據傳入的值做出不同的反應，用預設值省略常用的引數，再用 return 把結果交回主程式。呼叫函數出錯時，可以先檢查引數的個數與順序是不是跟參數對得上，拿到 <code>None</code> 時則可以確認函數裡有沒有寫 return。</p>
+<h2 id="s8">本章程式碼</h2>
+<ul><li><a href="https://github.com/wjweng/python-notes/tree/main/chapters/12-functions/code/">GitHub</a> — 本章所有可執行範例</li><li><a href="https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/12-functions.ipynb">在 Colab 開啟</a> — 用 Google 帳號登入就能執行，可以複製一份留在自己的雲端硬碟</li></ul>
+</div>
+<button id="tocbtn" type="button" aria-expanded="false" aria-controls="toc">
+  <span class="ic">☰</span><span class="now">本章目錄</span>
+</button>
+<div id="tocveil"></div>
+<aside id="toc">
+  <a class="home" href="../index.html">← 回首頁</a>
+  <div class="label">本章目錄</div>
+  <nav><a class="item lv2" href="#s1" data-id="s1">函數</a><a class="item lv3" href="#s2" data-id="s2">呼叫時要加上括號</a><a class="item lv2" href="#s3" data-id="s3">傳遞一個參數（parameter）的函數</a><a class="item lv2" href="#s4" data-id="s4">傳遞多個參數的函數</a><a class="item lv3" href="#s5" data-id="s5">引數的個數要對</a><a class="item lv2" href="#s6" data-id="s6">參數預設值</a><a class="item lv2" href="#s7" data-id="s7">函數回傳值</a><a class="item lv2" href="#s8" data-id="s8">本章程式碼</a></nav>
+</aside>
+<div id="lightbox"><img alt=""><span class="hint">點任意處或按 Esc 關閉</span></div>
+<script>
+// 目錄跟著閱讀位置走。用捲動位置判斷而不是 IntersectionObserver：
+// 標題之間可能隔很遠，交錯進出視窗時 observer 會來回跳。
+const tocLinks = [...document.querySelectorAll("#toc a.item")];
+const heads = tocLinks.map(a => document.getElementById(a.dataset.id)).filter(Boolean);
+function syncToc() {
+  if (!heads.length) return;
+  const line = 120;  // 視窗上緣往下一點，當作「正在讀這裡」的判定線
+  let idx = 0;
+  heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) idx = i; });
+  // 捲到最底時，直接標最後一節，否則永遠讀不到
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) idx = heads.length - 1;
+  tocLinks.forEach((a, i) => a.classList.toggle("on", i === idx));
+  // 窄版面看不到側欄，把目前段落寫在浮動按鈕上，讀者仍然知道自己在哪
+  document.querySelector("#tocbtn .now").textContent = tocLinks[idx].textContent;
+  const cur = tocLinks[idx];
+  const box = cur.parentElement;
+  if (cur.offsetTop < box.scrollTop || cur.offsetTop > box.scrollTop + box.clientHeight - 40) {
+    box.scrollTop = cur.offsetTop - box.clientHeight / 2;
+  }
+}
+
+// 窄版面的抽屜
+const btn = document.getElementById("tocbtn");
+const veil = document.getElementById("tocveil");
+function setDrawer(open) {
+  document.body.classList.toggle("toc-open", open);
+  btn.setAttribute("aria-expanded", String(open));
+}
+btn.addEventListener("click", () => setDrawer(!document.body.classList.contains("toc-open")));
+veil.addEventListener("click", () => setDrawer(false));
+// 點了目錄項目就跳段並收起來（寬版面沒有抽屜，關掉也不影響）
+tocLinks.forEach(a => a.addEventListener("click", () => setDrawer(false)));
+addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
+
+addEventListener("scroll", syncToc, { passive: true });
+addEventListener("resize", syncToc);
+syncToc();
+
+// 點圖放大。原圖是 4K 螢幕截圖，內文寬度只有 780px，不放大看不到細節。
+const lb = document.getElementById("lightbox");
+const lbImg = lb.querySelector("img");
+document.querySelectorAll(".wrap img").forEach(img => {
+  img.addEventListener("click", () => {
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    lb.classList.add("on");
+    lb.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  });
+});
+function closeLightbox() {
+  lb.classList.remove("on");
+  document.body.style.overflow = "";
+}
+lb.addEventListener("click", closeLightbox);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let pyodide = null;
+async function boot() {
+  const tip = document.getElementById("boot");
+  try {
+    pyodide = await loadPyodide();
+    tip.textContent = "執行環境就緒 ✓　程式碼可以直接改，改完按「執行」";
+    document.querySelectorAll(".demo button").forEach(b => b.disabled = false);
+  } catch (e) {
+    tip.textContent = "執行環境載入失敗，程式碼仍可閱讀：" + e;
+  }
+}
+async function run(i) {
+  const out = document.getElementById("out" + i);
+  out.className = "";
+  out.textContent = "";
+  try {
+    // 用 write 而不是 batched：input() 的提示文字沒有換行，batched 會等到換行才送出，
+    // 讀者就看不到提示。write 收到什麼就印什麼。
+    const decoder = new TextDecoder();
+    const write = (buf) => { out.textContent += decoder.decode(buf, { stream: true }); return buf.length; };
+    pyodide.setStdout({ write });
+    pyodide.setStderr({ write });
+    // Pyodide 預設沒有 stdin，input() 會丟 OSError。改成跳出輸入框，
+    // 並把輸入的內容補進輸出，看起來跟終端機一樣。按取消等於 EOF。
+    pyodide.setStdin({ stdin: () => {
+      const lastLine = out.textContent.split("\n").pop();
+      const v = window.prompt(lastLine || "請輸入");
+      if (v === null) { out.textContent += "\n"; return null; }
+      out.textContent += v + "\n";
+      return v;
+    } });
+    let error = null;
+    try {
+      await pyodide.runPythonAsync(document.getElementById("code" + i).value);
+    } catch (e) {
+      error = e;
+    }
+    // sys.stdout 是行緩衝：print(x, end=" ") 這種沒有換行結尾的輸出會留在 Python 的緩衝區，
+    // 要等下一段程式印出換行才吐出來，結果跑到別段的輸出框。每段跑完都主動 flush。
+    pyodide.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()");
+    if (error) throw error;
+    if (!out.textContent.trim()) out.textContent = "（這段程式沒有輸出）";
+  } catch (e) {
+    out.className = "err";
+    // 錯誤訊息從讀者的程式（<exec>）那一層開始顯示，略過 Pyodide 內部的呼叫層
+    const lines = String(e).split("\n");
+    const start = lines.findIndex(l => l.includes('File "<exec>"'));
+    out.textContent += (start >= 0 ? lines.slice(start) : lines.slice(-6)).join("\n");
+  }
+}
+boot();
+</script>
+</body>
+</html>
