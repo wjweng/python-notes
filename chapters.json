@@ -201,7 +201,8 @@
       "title": "字典",
       "snippet": "cities_dict = {\"台北\": 2531659}\ncities_dict[\"新竹\"] = 452665\nprint(cities_dict.get(\"台中\", 0))",
       "web_static": [],
-      "web_output_differs": []
+      "web_output_differs": [],
+      "vocus": "https://vocus.cc/article/61c0b69afd89780001c4b460"
     }
   ]
 }
