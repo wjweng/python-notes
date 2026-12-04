@@ -191,7 +191,8 @@
       "web_static": [],
       "web_output_differs": [
         "print(hello)"
-      ]
+      ],
+      "vocus": "https://vocus.cc/article/61b8c3bcfd89780001bcaa86"
     }
   ]
 }
