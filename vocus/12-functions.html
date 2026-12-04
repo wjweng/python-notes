@@ -54,7 +54,7 @@
 hello()</code></pre>
 <p>執行結果：</p>
 <pre class="static"><code>Hello World!</code></pre>
-<p>雖然看起來程式的行數變多了，但若 <code>hello()</code> 需要在多個地方被呼叫，且 <code>hello()</code> 內要處理的內容變多了，例如要印出多行文字，我們就只需要修改一次 <code>hello()</code> 函數的內容，即可讓所有呼叫到這個函數的地方改變執行結果。</p>
+<p>雖然看起來程式的行數變多了，但若 <code>hello()</code> 需要在多個地方被呼叫，或是 <code>hello()</code> 內要處理的內容變多了，例如要印出多行文字，我們就只需要修改一次 <code>hello()</code> 函數的內容，即可讓所有呼叫到這個函數的地方改變執行結果。</p>
 <h3>呼叫時要加上括號</h3>
 <p>呼叫函數時，函數名稱後面的括號不能省略。只寫 <code>hello</code> 不會執行函數，拿到的是函數本身，印出來會像下面這樣：</p>
 <pre class="static"><code class="lang-python">def hello():
@@ -116,6 +116,15 @@ Your weight is 180!</code></pre>
 <pre class="static"><code>personal_info(name=info_name, info_height, info_weight)</code></pre>
 <p>錯誤訊息的最後一行如下：</p>
 <pre class="static"><code>SyntaxError: positional argument follows keyword argument</code></pre>
+<p>正確的寫法是把依照位置傳入的引數寫在前面，關鍵字引數寫在後面，例如第一個引數依照位置傳給 <code>name</code>，身高與體重用關鍵字引數指定：</p>
+<pre class="static"><code>personal_info(info_name, weight=info_weight, height=info_height)</code></pre>
+<p>執行結果與一開始依照順序傳入時相同：</p>
+<pre class="static"><code>What&#x27;s your name? weijie
+Height? 180
+Weight? 75
+Hello weijie!
+Your height is 180!
+Your weight is 75!</code></pre>
 <h3>引數的個數要對</h3>
 <p>呼叫函數時傳入的引數比參數少，Python 不會自己補上，而是直接報錯。例如以下少傳了體重：</p>
 <pre class="static"><code class="lang-python">def personal_info(name, height, weight):
@@ -128,7 +137,7 @@ personal_info(&quot;weijie&quot;, 180)</code></pre>
 <p>錯誤訊息的最後一行如下，告訴我們缺少了一個叫做 <code>weight</code> 的引數：</p>
 <pre class="static"><code>TypeError: personal_info() missing 1 required positional argument: &#x27;weight&#x27;</code></pre>
 <h2>參數預設值</h2>
-<p>我們可以給參數加上預設值，承上例子，假如我們再加上一項出生地的資料，也知道程式的使用者大多數都是出生在台灣，我們可在 birthplace 參數加上預設值為「Taiwan」，調用這個函數時，便可以不用每次都傳入此參數。以下第一次呼叫時使用預設參數，第二次呼叫時不使用預設參數：</p>
+<p>我們可以給參數加上預設值，承上例，假如我們再加上一項出生地的資料，也知道程式的使用者大多數都是出生在台灣，我們可在 birthplace 參數加上預設值為「Taiwan」，調用這個函數時，便可以不用每次都傳入此參數。以下的例子第一次呼叫時使用預設參數，第二次呼叫時不使用預設參數：</p>
 <pre class="static"><code class="lang-python">def personal_info(name, height, weight, birthplace=&quot;Taiwan&quot;):
     print(f&quot;Hello {name}!&quot;)
     print(f&quot;Your height is {height}!&quot;)
@@ -170,7 +179,7 @@ print(result)</code></pre>
 <pre class="static"><code>Hello World!
 None</code></pre>
 <p><code>hello()</code> 裡的 <code>print()</code> 只是把文字印在螢幕上，並沒有把任何值交回給呼叫它的地方，因此 <code>result</code> 拿到的是 <code>None</code>。</p>
-<p>在函數結束前使用 return 語法，可將函數執行的結果，以數值、字串、串列......等等的形式回傳給主程式使用，以下範例把傳入函數的個人資料包裝成串列回傳。</p>
+<p>在函數結束前使用 return 語法，可將函數執行的結果，以數值、字串、串列等等的形式回傳給主程式使用，以下範例把傳入函數的個人資料包裝成串列回傳。</p>
 <pre class="static"><code class="lang-python">def personal_info(name, height, weight, birthplace=&quot;Taiwan&quot;):
     print(f&quot;Hello {name}!&quot;)
     print(f&quot;Your height is {height}!&quot;)

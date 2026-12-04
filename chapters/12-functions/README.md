@@ -32,7 +32,7 @@ hello()
 Hello World!
 ```
 
-雖然看起來程式的行數變多了，但若 `hello()` 需要在多個地方被呼叫，且 `hello()` 內要處理的內容變多了，例如要印出多行文字，我們就只需要修改一次 `hello()` 函數的內容，即可讓所有呼叫到這個函數的地方改變執行結果。
+雖然看起來程式的行數變多了，但若 `hello()` 需要在多個地方被呼叫，或是 `hello()` 內要處理的內容變多了，例如要印出多行文字，我們就只需要修改一次 `hello()` 函數的內容，即可讓所有呼叫到這個函數的地方改變執行結果。
 
 ### 呼叫時要加上括號
 
@@ -152,6 +152,23 @@ personal_info(name=info_name, info_height, info_weight)
 SyntaxError: positional argument follows keyword argument
 ```
 
+正確的寫法是把依照位置傳入的引數寫在前面，關鍵字引數寫在後面，例如第一個引數依照位置傳給 `name`，身高與體重用關鍵字引數指定：
+
+```
+personal_info(info_name, weight=info_weight, height=info_height)
+```
+
+執行結果與一開始依照順序傳入時相同：
+
+```
+What's your name? weijie
+Height? 180
+Weight? 75
+Hello weijie!
+Your height is 180!
+Your weight is 75!
+```
+
 ### 引數的個數要對
 
 呼叫函數時傳入的引數比參數少，Python 不會自己補上，而是直接報錯。例如以下少傳了體重：
@@ -174,7 +191,7 @@ TypeError: personal_info() missing 1 required positional argument: 'weight'
 
 ## 參數預設值
 
-我們可以給參數加上預設值，承上例子，假如我們再加上一項出生地的資料，也知道程式的使用者大多數都是出生在台灣，我們可在 birthplace 參數加上預設值為「Taiwan」，調用這個函數時，便可以不用每次都傳入此參數。以下第一次呼叫時使用預設參數，第二次呼叫時不使用預設參數：
+我們可以給參數加上預設值，承上例，假如我們再加上一項出生地的資料，也知道程式的使用者大多數都是出生在台灣，我們可在 birthplace 參數加上預設值為「Taiwan」，調用這個函數時，便可以不用每次都傳入此參數。以下的例子第一次呼叫時使用預設參數，第二次呼叫時不使用預設參數：
 
 ```python
 def personal_info(name, height, weight, birthplace="Taiwan"):
@@ -242,7 +259,7 @@ None
 
 `hello()` 裡的 `print()` 只是把文字印在螢幕上，並沒有把任何值交回給呼叫它的地方，因此 `result` 拿到的是 `None`。
 
-在函數結束前使用 return 語法，可將函數執行的結果，以數值、字串、串列......等等的形式回傳給主程式使用，以下範例把傳入函數的個人資料包裝成串列回傳。
+在函數結束前使用 return 語法，可將函數執行的結果，以數值、字串、串列等等的形式回傳給主程式使用，以下範例把傳入函數的個人資料包裝成串列回傳。
 
 ```python
 def personal_info(name, height, weight, birthplace="Taiwan"):
