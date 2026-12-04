@@ -32,6 +32,7 @@
 | # | 章節 | GitHub | Colab | 網頁 |
 | :- | :--- | :-: | :-: | :-: |
 | 12 | 函數 | [📖](./chapters/12-functions/) | [▶](https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/12-functions.ipynb) | [⚡](https://wjweng.github.io/python-notes/web/12-functions.html) |
+| 13 | 字典 | [📖](./chapters/13-dictionaries/) | [▶](https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/13-dictionaries.ipynb) | [⚡](https://wjweng.github.io/python-notes/web/13-dictionaries.html) |
 
 <!-- chapters:end -->
 

@@ -193,6 +193,15 @@
         "print(hello)"
       ],
       "vocus": "https://vocus.cc/article/61b8c3bcfd89780001bcaa86"
+    },
+    {
+      "num": "13",
+      "unit": 3,
+      "dir": "13-dictionaries",
+      "title": "字典",
+      "snippet": "cities_dict = {\"台北\": 2531659}\ncities_dict[\"新竹\"] = 452665\nprint(cities_dict.get(\"台中\", 0))",
+      "web_static": [],
+      "web_output_differs": []
     }
   ]
 }

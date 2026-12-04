@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>字典 — Python 學習筆記</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+  :root { --accent: #c586c0; --bg: #0d1117; --panel: #161b22; --line: #30363d;
+           --text: #e6edf3; --dim: #8b949e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 32px 20px 80px;
+          font-family: 'Noto Sans TC', system-ui, sans-serif; line-height: 1.85; }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  /* 側邊目錄。內文置中、目錄固定在左側留白處，所以要等版面夠寬才顯示，
+     否則會壓到內文。780 + 2×260 = 1300，取 1320 當門檻。 */
+  /* 窄版面（例如瀏覽器只開半個螢幕）：目錄收成左下角的浮動按鈕，
+     按鈕上直接顯示讀到哪一節，點開才滑出抽屜，不佔閱讀寬度。 */
+  #tocbtn { position: fixed; left: 16px; bottom: 16px; z-index: 30; max-width: min(58vw, 340px);
+             display: flex; align-items: center; gap: 8px; cursor: pointer;
+             background: var(--panel); color: var(--text); border: 1px solid var(--line);
+             border-radius: 999px; padding: 9px 16px 9px 13px; font: inherit; font-size: 13.5px;
+             box-shadow: 0 6px 20px rgba(1, 4, 9, .5); }
+  #tocbtn:hover { border-color: var(--accent); }
+  #tocbtn .ic { color: var(--accent); font-size: 15px; line-height: 1; }
+  #tocbtn .now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+                  color: var(--dim); }
+  #tocveil { position: fixed; inset: 0; z-index: 35; display: none;
+              background: rgba(1, 4, 9, .6); }
+  #toc { position: fixed; z-index: 40; top: 0; left: 0; height: 100vh;
+          width: min(300px, 86vw); padding: 24px 12px 24px 20px;
+          background: var(--panel); border-right: 1px solid var(--line);
+          transform: translateX(-102%); transition: transform .22s ease;
+          display: flex; flex-direction: column; }
+  body.toc-open #toc { transform: none; }
+  body.toc-open #tocveil { display: block; }
+  #toc .home { display: inline-block; flex: 0 0 auto; font-size: 13px; color: var(--dim);
+                text-decoration: none; border: 1px solid var(--line); border-radius: 6px;
+                padding: 5px 11px; margin-bottom: 18px; align-self: flex-start; }
+  #toc .home:hover { color: var(--accent); border-color: var(--accent); }
+  #toc .label { flex: 0 0 auto; font-size: 12px; letter-spacing: .16em; color: var(--dim);
+                 margin-bottom: 10px; }
+  #toc nav { overflow-y: auto; min-height: 0; }
+  #toc a.item { display: block; font-size: 13.5px; line-height: 1.5; color: var(--dim);
+                 text-decoration: none; padding: 5px 10px; border-left: 2px solid transparent;
+                 transition: color .15s, border-color .15s; }
+  #toc a.item:hover { color: var(--text); }
+  #toc a.lv3 { padding-left: 24px; font-size: 12.5px; }
+  #toc a.item.on { color: var(--accent); border-left-color: var(--accent); font-weight: 500; }
+  @media (min-width: 1320px) {
+    #tocbtn, #tocveil { display: none; }
+    #toc { left: 18px; width: 244px; padding: 30px 0 40px; z-index: 10;
+            background: none; border-right: 0; transform: none; }
+  }
+  .unit { color: var(--accent); font-size: 14px; font-weight: 500; letter-spacing: .16em; }
+  h1 { font-size: 34px; font-weight: 900; margin: 8px 0 26px; line-height: 1.3; }
+  h2 { font-size: 23px; font-weight: 700; margin: 46px 0 14px; padding-top: 14px;
+        border-top: 1px solid var(--line); }
+  h3 { font-size: 18px; font-weight: 700; margin: 30px 0 10px; color: var(--accent); }
+  h2, h3 { scroll-margin-top: 22px; }  /* 從目錄跳過來時不要貼齊視窗上緣 */
+  p { margin: 14px 0; }
+  a { color: var(--accent); }
+  code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .88em;
+          background: #1f2430; padding: 2px 6px; border-radius: 4px; }
+  pre.static { background: #010409; border: 1px solid var(--line); border-radius: 8px;
+                padding: 14px 16px; overflow-x: auto; margin: 16px 0; }
+  pre.static code { background: none; padding: 0; font-size: 13.5px; line-height: 1.7; }
+  .tablewrap { overflow-x: auto; margin: 18px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; }
+  th, td { border: 1px solid var(--line); padding: 9px 13px; text-align: left; }
+  th { background: var(--panel); font-weight: 700; }
+  blockquote { border-left: 3px solid var(--accent); margin: 18px 0; padding: 6px 16px;
+                color: var(--dim); background: #12171f; }
+  ul, ol { padding-left: 26px; }
+  li { margin: 6px 0; }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 38px 0; }
+  img { max-width: 100%; height: auto; display: block; margin: 20px auto 6px;
+         border: 1px solid var(--line); border-radius: 8px; cursor: zoom-in; }
+  .cap { display: block; text-align: center; font-size: 13px; color: var(--dim);
+          margin-bottom: 22px; }
+  /* 點圖放大：截圖是 4K 全螢幕，縮到內文寬度會看不清楚 */
+  #lightbox { position: fixed; inset: 0; z-index: 50; display: none;
+               background: rgba(1, 4, 9, .93); cursor: zoom-out;
+               padding: 24px 24px 44px; place-items: center; overflow: auto; }
+  #lightbox.on { display: grid; }
+  /* 放大到視窗大小就好，超出視窗反而要捲動才看得完。
+     高度用 vh 而不是 %：grid 的列高不定時，百分比的 max-height 會失效。 */
+  #lightbox img { max-width: 100%; max-height: calc(100vh - 68px); width: auto; height: auto;
+                   margin: 0; border: 0; border-radius: 4px; cursor: zoom-out; }
+  #lightbox .hint { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center;
+                     color: var(--dim); font-size: 13px; pointer-events: none; }
+  .demo { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin: 18px 0; }
+  .head { background: var(--panel); padding: 8px 13px; font-size: 13px; color: var(--dim);
+           display: flex; justify-content: space-between; align-items: center; }
+  .name { font-size: 12.5px; }
+  textarea { width: 100%; border: 0; background: #010409; color: var(--text); display: block;
+              font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 13.5px;
+              line-height: 1.7; padding: 14px 16px; resize: vertical; outline: none; }
+  button { background: var(--accent); color: #0d1117; border: 0; border-radius: 5px;
+            padding: 4px 15px; font-weight: 700; cursor: pointer; font-size: 13px;
+            font-family: inherit; }
+  button:disabled { opacity: .4; cursor: default; }
+  pre[id^="out"] { margin: 0; padding: 12px 16px; background: var(--panel);
+                    border-top: 1px solid var(--line); font-family: 'JetBrains Mono', monospace;
+                    font-size: 13.5px; white-space: pre-wrap; min-height: 42px; color: #9ad1c4; }
+  pre.err { color: #ff7b72 !important; }
+  #boot { position: sticky; top: 0; z-index: 9; background: var(--panel); color: var(--dim);
+           font-size: 13px; padding: 9px 14px; border: 1px solid var(--line);
+           border-radius: 7px; margin-bottom: 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="unit">單元三・函數與資料結構</div>
+  <h1>字典</h1>
+  <div id="boot">Python 執行環境載入中⋯⋯（第一次約需 10 秒，之後由瀏覽器快取）</div>
+<p>當我們查字典時，會先找到想查詢的單字在字典裡的位置，才能在那個位置找到單字的定義；在 Python 中，也有一個類似的資料結構稱作字典，字典的鍵（key）就對應到我們要查詢的單字，字典的值（value）則是該單字的定義。字典的鍵通常可以是數值或字串，字典的值可以是任何一種 Python 的資料類型，例如數值、字串、串列、甚至是字典等等。</p>
+<h2 id="s1">字典</h2>
+<p>字典的基本結構如下：</p>
+<pre class="static"><code>dictionary = { key1: value1, key2: value2, key3: value3, ... }</code></pre>
+<p>因此，若要定義一個儲存台灣直轄市人口[1]的字典，我們可以這樣寫：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn0" onclick="run(0)" disabled>執行</button></div><textarea id="code0" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2531659, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+print(cities_dict)</textarea><pre id="out0"></pre></div>
+<p>可得到結果：</p>
+<pre class="static"><code>{&#x27;台北&#x27;: 2531659, &#x27;新北&#x27;: 4011586, &#x27;桃園&#x27;: 2272452, &#x27;台中&#x27;: 2814422, &#x27;台南&#x27;: 1863435, &#x27;高雄&#x27;: 2746939}</code></pre>
+<h3 id="s2">鍵的限制</h3>
+<p>建立字典時，有兩件跟鍵有關的事要注意。第一，字典的鍵不能重複，同一個鍵寫了兩次的話，後面的值會蓋掉前面的：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn1" onclick="run(1)" disabled>執行</button></div><textarea id="code1" spellcheck="false" rows="3">print({&quot;台北&quot;: 2531659, &quot;台北&quot;: 2530000})</textarea><pre id="out1"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>{&#x27;台北&#x27;: 2530000}</code></pre>
+<p>第二，鍵必須是不能被修改的資料類型，數值和字串都可以，但串列不行，例如以下的寫法會出錯：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn2" onclick="run(2)" disabled>執行</button></div><textarea id="code2" spellcheck="false" rows="3">cities_dict = {[&quot;台北&quot;, &quot;新北&quot;]: 6543245}</textarea><pre id="out2"></pre></div>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>TypeError: unhashable type: &#x27;list&#x27;</code></pre>
+<h2 id="s3">讀取字典元素</h2>
+<p>不同於串列是以索引值來取出串列的內容，是由索引值為 0, 1, 2, ... 依序排列的資料結構，字典只能利用鍵來取出內容，屬於非序列的資料結構。</p>
+<p>例如以下的串列，我們可以用索引值 0 來取得串列中的第一個元素 <code>cities_list[0]</code>。</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn3" onclick="run(3)" disabled>執行</button></div><textarea id="code3" spellcheck="false" rows="3">cities_list = [&quot;台北&quot;, &quot;新北&quot;, &quot;桃園&quot;, &quot;台中&quot;, &quot;台南&quot;, &quot;高雄&quot;]
+print(cities_list[0])</textarea><pre id="out3"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>台北</code></pre>
+<p>而字典的第一個值則必須由它的鍵「台北」來取出。</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn4" onclick="run(4)" disabled>執行</button></div><textarea id="code4" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2531659, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+print(cities_dict[&quot;台北&quot;])</textarea><pre id="out4"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>2531659</code></pre>
+<p>也因為字典沒有索引值，若寫成 <code>cities_dict[0]</code>，Python 會把 0 當成鍵去找，字典裡沒有這個鍵就會出錯：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn5" onclick="run(5)" disabled>執行</button></div><textarea id="code5" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2531659, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+print(cities_dict[0])</textarea><pre id="out5"></pre></div>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>KeyError: 0</code></pre>
+<h3 id="s4">讀取不存在的鍵</h3>
+<p>讀取字典裡沒有的鍵，都會出現這個 <code>KeyError</code>，例如字典裡還沒有新竹：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn6" onclick="run(6)" disabled>執行</button></div><textarea id="code6" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2531659, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+print(cities_dict[&quot;新竹&quot;])</textarea><pre id="out6"></pre></div>
+<p>錯誤訊息的最後一行如下：</p>
+<pre class="static"><code>KeyError: &#x27;新竹&#x27;</code></pre>
+<p>不確定鍵在不在字典裡時，可以先用 <code>in</code> 運算子檢查，用法跟<a href="https://wjweng.github.io/python-notes/web/05-lists.html">第 05 章</a>〈串列的長度與檢查元素〉相同，只是字典檢查的是鍵；或是改用字典的 <code>get()</code> 方法讀取，鍵不存在時會回傳 <code>None</code> 而不會出錯，也可以在第二個參數指定鍵不存在時要回傳的值：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn7" onclick="run(7)" disabled>執行</button></div><textarea id="code7" spellcheck="false" rows="5">cities_dict = {&quot;台北&quot;: 2531659, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+print(&quot;新竹&quot; in cities_dict)
+print(cities_dict.get(&quot;新竹&quot;))
+print(cities_dict.get(&quot;新竹&quot;, 0))
+print(cities_dict.get(&quot;台北&quot;, 0))</textarea><pre id="out7"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>False
+None
+0
+2531659</code></pre>
+<h2 id="s5">修改字典元素</h2>
+<p>可利用字典的鍵來修改對應值的內容，例如：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn8" onclick="run(8)" disabled>執行</button></div><textarea id="code8" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2531659, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+cities_dict[&quot;台北&quot;] = 2530000
+print(cities_dict)</textarea><pre id="out8"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>{&#x27;台北&#x27;: 2530000, &#x27;新北&#x27;: 4011586, &#x27;桃園&#x27;: 2272452, &#x27;台中&#x27;: 2814422, &#x27;台南&#x27;: 1863435, &#x27;高雄&#x27;: 2746939}</code></pre>
+<h2 id="s6">增加字典元素</h2>
+<p>若有新的鍵值對，可直接透過如同修改字典元素的方式新增，例如我們想要新增新竹市的人口：</p>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn9" onclick="run(9)" disabled>執行</button></div><textarea id="code9" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2530000, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+cities_dict[&quot;新竹&quot;] = 452665
+print(cities_dict)</textarea><pre id="out9"></pre></div>
+<p>結果如下，新增的鍵值對會被放在字典的最後方：</p>
+<pre class="static"><code>{&#x27;台北&#x27;: 2530000, &#x27;新北&#x27;: 4011586, &#x27;桃園&#x27;: 2272452, &#x27;台中&#x27;: 2814422, &#x27;台南&#x27;: 1863435, &#x27;高雄&#x27;: 2746939, &#x27;新竹&#x27;: 452665}</code></pre>
+<h2 id="s7">刪除字典元素</h2>
+<p>有以下幾種方式：</p>
+<ul><li>使用 <code>del</code> 將字典中指定的元素刪除。例如我們把剛剛新增的新竹刪除：</li></ul>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn10" onclick="run(10)" disabled>執行</button></div><textarea id="code10" spellcheck="false" rows="3">cities_dict = {&quot;台北&quot;: 2530000, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939, &quot;新竹&quot;: 452665}
+del cities_dict[&quot;新竹&quot;]
+print(cities_dict)</textarea><pre id="out10"></pre></div>
+<p>執行結果：</p>
+<pre class="static"><code>{&#x27;台北&#x27;: 2530000, &#x27;新北&#x27;: 4011586, &#x27;桃園&#x27;: 2272452, &#x27;台中&#x27;: 2814422, &#x27;台南&#x27;: 1863435, &#x27;高雄&#x27;: 2746939}</code></pre>
+<ul><li>使用 <code>pop()</code> 方法將字典中指定的鍵所對應的元素刪除，並回傳該元素的值。例如我們把高雄也刪除，並用 <code>del_value</code> 來接收回傳的值：</li></ul>
+<div class="demo"><div class="head"><span class="name">可以改改看，按執行</span><button id="btn11" onclick="run(11)" disabled>執行</button></div><textarea id="code11" spellcheck="false" rows="4">cities_dict = {&quot;台北&quot;: 2530000, &quot;新北&quot;: 4011586, &quot;桃園&quot;: 2272452, &quot;台中&quot;: 2814422, &quot;台南&quot;: 1863435, &quot;高雄&quot;: 2746939}
+del_value = cities_dict.pop(&quot;高雄&quot;)
+print(del_value)
+print(cities_dict)</textarea><pre id="out11"></pre></div>
+<p>可得到以下結果，<code>del_value</code> 接收了原本高雄的人口數 2746939，並把該鍵值對刪除：</p>
+<pre class="static"><code>2746939
+{&#x27;台北&#x27;: 2530000, &#x27;新北&#x27;: 4011586, &#x27;桃園&#x27;: 2272452, &#x27;台中&#x27;: 2814422, &#x27;台南&#x27;: 1863435}</code></pre>
+<hr>
+<p>這一章我們學會了用鍵值對建立字典，並透過鍵來讀取、修改、增加與刪除字典的元素。遇到 <code>KeyError</code> 時，可以先確認讀取的鍵是不是真的在字典裡，不確定的話改用 <code>in</code> 檢查或 <code>get()</code> 方法讀取。</p>
+<h2 id="s8">本章程式碼</h2>
+<ul><li><a href="https://github.com/wjweng/python-notes/tree/main/chapters/13-dictionaries/code/">GitHub</a> — 本章所有可執行範例</li><li><a href="https://colab.research.google.com/github/wjweng/python-notes/blob/main/notebooks/13-dictionaries.ipynb">在 Colab 開啟</a> — 用 Google 帳號登入就能執行，可以複製一份留在自己的雲端硬碟</li></ul>
+<h2 id="s9">參考資料</h2>
+<p>[1] <a href="https://en.wikipedia.org/wiki/List_of_administrative_divisions_of_Taiwan">List of administrative divisions of Taiwan</a>（本章的人口數字取自 2021 年 12 月撰文時的版本）</p>
+</div>
+<button id="tocbtn" type="button" aria-expanded="false" aria-controls="toc">
+  <span class="ic">☰</span><span class="now">本章目錄</span>
+</button>
+<div id="tocveil"></div>
+<aside id="toc">
+  <a class="home" href="../index.html">← 回首頁</a>
+  <div class="label">本章目錄</div>
+  <nav><a class="item lv2" href="#s1" data-id="s1">字典</a><a class="item lv3" href="#s2" data-id="s2">鍵的限制</a><a class="item lv2" href="#s3" data-id="s3">讀取字典元素</a><a class="item lv3" href="#s4" data-id="s4">讀取不存在的鍵</a><a class="item lv2" href="#s5" data-id="s5">修改字典元素</a><a class="item lv2" href="#s6" data-id="s6">增加字典元素</a><a class="item lv2" href="#s7" data-id="s7">刪除字典元素</a><a class="item lv2" href="#s8" data-id="s8">本章程式碼</a><a class="item lv2" href="#s9" data-id="s9">參考資料</a></nav>
+</aside>
+<div id="lightbox"><img alt=""><span class="hint">點任意處或按 Esc 關閉</span></div>
+<script>
+// 目錄跟著閱讀位置走。用捲動位置判斷而不是 IntersectionObserver：
+// 標題之間可能隔很遠，交錯進出視窗時 observer 會來回跳。
+const tocLinks = [...document.querySelectorAll("#toc a.item")];
+const heads = tocLinks.map(a => document.getElementById(a.dataset.id)).filter(Boolean);
+function syncToc() {
+  if (!heads.length) return;
+  const line = 120;  // 視窗上緣往下一點，當作「正在讀這裡」的判定線
+  let idx = 0;
+  heads.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) idx = i; });
+  // 捲到最底時，直接標最後一節，否則永遠讀不到
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) idx = heads.length - 1;
+  tocLinks.forEach((a, i) => a.classList.toggle("on", i === idx));
+  // 窄版面看不到側欄，把目前段落寫在浮動按鈕上，讀者仍然知道自己在哪
+  document.querySelector("#tocbtn .now").textContent = tocLinks[idx].textContent;
+  const cur = tocLinks[idx];
+  const box = cur.parentElement;
+  if (cur.offsetTop < box.scrollTop || cur.offsetTop > box.scrollTop + box.clientHeight - 40) {
+    box.scrollTop = cur.offsetTop - box.clientHeight / 2;
+  }
+}
+
+// 窄版面的抽屜
+const btn = document.getElementById("tocbtn");
+const veil = document.getElementById("tocveil");
+function setDrawer(open) {
+  document.body.classList.toggle("toc-open", open);
+  btn.setAttribute("aria-expanded", String(open));
+}
+btn.addEventListener("click", () => setDrawer(!document.body.classList.contains("toc-open")));
+veil.addEventListener("click", () => setDrawer(false));
+// 點了目錄項目就跳段並收起來（寬版面沒有抽屜，關掉也不影響）
+tocLinks.forEach(a => a.addEventListener("click", () => setDrawer(false)));
+addEventListener("keydown", e => { if (e.key === "Escape") setDrawer(false); });
+
+addEventListener("scroll", syncToc, { passive: true });
+addEventListener("resize", syncToc);
+syncToc();
+
+// 點圖放大。原圖是 4K 螢幕截圖，內文寬度只有 780px，不放大看不到細節。
+const lb = document.getElementById("lightbox");
+const lbImg = lb.querySelector("img");
+document.querySelectorAll(".wrap img").forEach(img => {
+  img.addEventListener("click", () => {
+    lbImg.src = img.src;
+    lbImg.alt = img.alt;
+    lb.classList.add("on");
+    lb.scrollTop = 0;
+    document.body.style.overflow = "hidden";
+  });
+});
+function closeLightbox() {
+  lb.classList.remove("on");
+  document.body.style.overflow = "";
+}
+lb.addEventListener("click", closeLightbox);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeLightbox(); });
+</script>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+let pyodide = null;
+async function boot() {
+  const tip = document.getElementById("boot");
+  try {
+    pyodide = await loadPyodide();
+    tip.textContent = "執行環境就緒 ✓　程式碼可以直接改，改完按「執行」";
+    document.querySelectorAll(".demo button").forEach(b => b.disabled = false);
+  } catch (e) {
+    tip.textContent = "執行環境載入失敗，程式碼仍可閱讀：" + e;
+  }
+}
+async function run(i) {
+  const out = document.getElementById("out" + i);
+  out.className = "";
+  out.textContent = "";
+  try {
+    // 用 write 而不是 batched：input() 的提示文字沒有換行，batched 會等到換行才送出，
+    // 讀者就看不到提示。write 收到什麼就印什麼。
+    const decoder = new TextDecoder();
+    const write = (buf) => { out.textContent += decoder.decode(buf, { stream: true }); return buf.length; };
+    pyodide.setStdout({ write });
+    pyodide.setStderr({ write });
+    // Pyodide 預設沒有 stdin，input() 會丟 OSError。改成跳出輸入框，
+    // 並把輸入的內容補進輸出，看起來跟終端機一樣。按取消等於 EOF。
+    pyodide.setStdin({ stdin: () => {
+      const lastLine = out.textContent.split("\n").pop();
+      const v = window.prompt(lastLine || "請輸入");
+      if (v === null) { out.textContent += "\n"; return null; }
+      out.textContent += v + "\n";
+      return v;
+    } });
+    let error = null;
+    try {
+      await pyodide.runPythonAsync(document.getElementById("code" + i).value);
+    } catch (e) {
+      error = e;
+    }
+    // sys.stdout 是行緩衝：print(x, end=" ") 這種沒有換行結尾的輸出會留在 Python 的緩衝區，
+    // 要等下一段程式印出換行才吐出來，結果跑到別段的輸出框。每段跑完都主動 flush。
+    pyodide.runPython("import sys\nsys.stdout.flush()\nsys.stderr.flush()");
+    if (error) throw error;
+    if (!out.textContent.trim()) out.textContent = "（這段程式沒有輸出）";
+  } catch (e) {
+    out.className = "err";
+    // 錯誤訊息從讀者的程式（<exec>）那一層開始顯示，略過 Pyodide 內部的呼叫層
+    const lines = String(e).split("\n");
+    const start = lines.findIndex(l => l.includes('File "<exec>"'));
+    out.textContent += (start >= 0 ? lines.slice(start) : lines.slice(-6)).join("\n");
+  }
+}
+boot();
+</script>
+</body>
+</html>
